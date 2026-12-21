@@ -1,1 +1,16 @@
 @import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #0b1530;
+  --color-paper: #f5f7fa;
+  --color-brand: #2563eb;
+  --color-sky: #38bdf8;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-paper);
+  color: #1e293b;
+}

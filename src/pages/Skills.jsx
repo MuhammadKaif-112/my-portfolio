@@ -1,47 +1,37 @@
-import { useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { useTable } from '../lib/hooks'
 
 export default function Skills() {
-  const [skills, setSkills] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const { rows, loading, error } = useTable('skills', 'id')
 
-  useEffect(() => {
-    async function loadSkills() {
-      const { data, error } = await supabase
-        .from('skills')
-        .select('*')
-        .order('id', { ascending: true })
-
-      if (error) {
-        setError(error.message)
-      } else {
-        setSkills(data)
-      }
-      setLoading(false)
-    }
-    loadSkills()
-  }, [])
-
-  if (loading) {
-    return <p className="text-center py-20 text-gray-500">Loading...</p>
-  }
-
-  if (error) {
-    return <p className="text-center py-20 text-red-600">Error: {error}</p>
-  }
+  const groups = rows.reduce((acc, s) => {
+    const c = s.category || 'Other'
+    ;(acc[c] = acc[c] || []).push(s)
+    return acc
+  }, {})
 
   return (
-    <section className="max-w-3xl mx-auto px-4 py-16">
-      <h1 className="text-3xl font-bold mb-8">Skills</h1>
-      <div className="flex flex-wrap gap-3">
-        {skills.map((s) => (
-          <span
-            key={s.id}
-            className="bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-sm font-medium"
-          >
-            {s.name}
-          </span>
+    <section className="max-w-4xl mx-auto px-5 py-16">
+      <h1 className="font-display text-4xl font-semibold mb-2">Skills</h1>
+      <p className="text-slate-600 mb-10">Tools and technologies I work with.</p>
+
+      {loading && <p className="text-slate-500">Loading...</p>}
+      {error && <p className="text-red-600">Error: {error}</p>}
+
+      <div className="space-y-10">
+        {Object.entries(groups).map(([category, items]) => (
+          <div key={category}>
+            <h2 className="font-display text-xl font-semibold mb-4">{category}</h2>
+            <ul className="flex flex-wrap gap-3">
+              {items.map((s) => (
+                <li
+                  key={s.id}
+                  className="bg-white border border-slate-200 px-5 py-2.5 rounded-full text-sm font-medium hover:border-brand hover:text-brand transition"
+                >
+                  {s.name}
+                </li>
+              ))}
+            </ul>
+          </div>
         ))}
       </div>
     </section>
